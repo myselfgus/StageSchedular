@@ -1,0 +1,77 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dr-agenda",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-11-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "account_id": "definido-na-implantacao",
+  "routes": [
+    { "pattern": "agenda.exemplo.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dr-agenda",
+      "database_id": "c00ab4f9-34a0-4bdf-8d4f-565a45fbb0cd"
+    }
+  ],
+  "services": [
+    // PatientAgent (wsk): lê arquivos de patients/<slug>/arquivos/ para anexar no e-mail ao paciente (mensagemPaciente.anexos).
+    { "binding": "WSK", "service": "wsk", "entrypoint": "WskRPC" },
+    {
+      "binding": "TELECONSULTA",
+      "service": "dr-teleconsulta"
+    },
+    {
+      // Cadastro do paciente (CPF → user_id) + sala fixa RealtimeKit
+      "binding": "CLIENTES",
+      "service": "dr-clientes",
+      "entrypoint": "ClientesRPC"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["agenda@exemplo.com"]
+    }
+  ],
+  // Google Agenda: lê mudanças, envia pendências e renova o canal de avisos
+  "triggers": { "crons": ["17 * * * *"] },
+  // Secrets: INTERNAL_API_SECRET, ICS_FEED_TOKEN, MP_ACCESS_TOKEN, INFINITEPAY_API_KEY,
+  // GCAL_SA_JSON (Access is edge-only)
+  "vars": {
+    "SITE_NAME": "Agenda — Dr. Gustavo Mendes e Silva",
+    "TELE_PUBLIC_BASE": "https://tele.exemplo.com",
+    "PACIENTE_PUBLIC_BASE": "https://paciente.exemplo.com",
+    "TIMEZONE": "America/Sao_Paulo",
+    // "não realizada" só a partir deste dia (São Paulo): antes não havia consulta aberta pelo médico
+    "SESSAO_DESDE": "2026-12-06",
+    "DEFAULT_DURATION_MIN": "50",
+    "ALLOWED_EMAIL": "1@exemplo.org,medico.1@example.com",
+    "ACCESS_TEAM_DOMAIN": "voither.cloudflareaccess.com",
+    "ACCESS_AUD": "definido-na-implantacao",
+    "EMAIL_FROM": "agenda@exemplo.com",
+    "EMAIL_FROM_NAME": "Agenda · Dr. Gustavo Mendes e Silva",
+    "EMAIL_REPLY_TO": "contato@exemplo.com",
+    "EMAIL_DOCTOR_COPY": "medico.1@example.com",
+    "AGENDA_PUBLIC_BASE": "https://agenda.exemplo.com",
+    "PRICE_INITIAL_CENTS": "35000",
+    "PRICE_RETURN_CENTS": "25000",
+    "PRICE_TEST_CENTS": "100",
+    "PRICE_THERAPY_CENTS": "20000",
+    "INFINITEPAY_HANDLE": "drgustavomendes",
+    "IP_PRICE_INITIAL_CENTS": "40000",
+    "IP_PRICE_RETURN_CENTS": "30000",
+    "IP_PRICE_TEST_CENTS": "100",
+    "IP_PRICE_THERAPY_CENTS": "20000",
+    "GCAL_SHARE_WITH": "medico.1@example.com"
+  },
+  "observability": { "enabled": true },
+  "send_metrics": false
+}
