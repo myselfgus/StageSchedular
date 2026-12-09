@@ -1,19 +1,29 @@
 <p align="center">
-  <img src="docs/marca/plataforma.svg" alt="Plataforma" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/voither-fina-escuro.svg">
+    <img src="docs/marca/voither-fina.svg" alt="Voither" width="240">
+  </picture>
 </p>
 
-<h1 align="center">Schedular · a agenda do consultório</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/kalender-logo-escuro.svg">
+    <img src="docs/marca/kalender-logo.svg" alt="Voither Kalender" width="340">
+  </picture>
+</p>
+
+<h1 align="center">Voither Kalender · a agenda do consultório</h1>
 
 <p align="center">
-  <img alt="Em produção" src="https://img.shields.io/badge/status-em%20produ%C3%A7%C3%A3o-3f3f46?style=flat-square">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1-27272a?style=flat-square">
-  <img alt="Pagamento" src="https://img.shields.io/badge/pagamento-Mercado%20Pago%20%C2%B7%20InfinitePay-3f3f46?style=flat-square">
-  <img alt="Acesso" src="https://img.shields.io/badge/acesso-tela%20%C2%B7%20RPC%20%C2%B7%20Google%20Agenda-27272a?style=flat-square">
+  <img alt="Em produção" src="https://img.shields.io/badge/status-em%20produ%C3%A7%C3%A3o-008399?style=flat-square">
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1-008399?style=flat-square">
+  <img alt="Pagamento" src="https://img.shields.io/badge/pagamento-Mercado%20Pago%20%C2%B7%20InfinitePay-008399?style=flat-square">
+  <img alt="Acesso" src="https://img.shields.io/badge/acesso-tela%20%C2%B7%20RPC%20%C2%B7%20Google%20Agenda-008399?style=flat-square">
 </p>
 
 ---
 
-O **Schedular** (Worker `dr-agenda`) é a agenda do consultório. Nele o médico marca os horários, e cada horário já sai com o que o paciente precisa: o **link de pagamento**, o **convite por e-mail** com o arquivo de calendário e o caminho para a **página do paciente**, onde a sala da teleconsulta aparece depois do pagamento.
+O **Kalender** (Worker `dr-agenda`) é a agenda do consultório. Nele o médico marca os horários, e cada horário já sai com o que o paciente precisa: o **link de pagamento**, o **convite por e-mail** com o arquivo de calendário e o caminho para a **página do paciente**, onde a sala da teleconsulta aparece depois do pagamento.
 
 Três decisões de desenho explicam quase todo o código:
 
@@ -25,6 +35,7 @@ A agenda é a dona dos horários e dos pagamentos. Os outros serviços da plataf
 
 ## Sumário
 
+- [Na Voither](#na-voither)
 - [O que a agenda faz](#o-que-a-agenda-faz)
 - [Arquitetura](#arquitetura)
 - [Do horário à consulta](#do-horário-à-consulta)
@@ -39,10 +50,58 @@ A agenda é a dona dos horários e dos pagamentos. Os outros serviços da plataf
 - [Pontos de acesso](#pontos-de-acesso)
 - [Ligações com a plataforma](#ligações-com-a-plataforma)
 - [Segurança e privacidade](#segurança-e-privacidade)
+- [Recursos e dados](#recursos-e-dados)
 - [Tecnologia](#tecnologia)
+- [Comandos](#comandos)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Testes](#testes)
+- [Sobre esta cópia pública](#sobre-esta-cópia-pública)
 - [Autoria](#autoria)
+
+## Na Voither
+
+A **Voither** é a plataforma. Cada módulo dela tem um nome, um ícone e uma cor. Este repositório é o **Voither Kalender** (Worker `dr-agenda`).
+
+| | Módulo | Papel | Cor | Código público |
+|---|---|---|---|---|
+| <img src="docs/marca/praticien.svg" alt="" height="22"> | Voither Praticien | médico | esmeralda `#00764F` | [StagePraticien](https://github.com/myselfgus/StagePraticien) |
+| <img src="docs/marca/utente.svg" alt="" height="22"> | Voither Utente | paciente | safira `#3A58C3` | [WorkerPatientAgent](https://github.com/myselfgus/WorkerPatientAgent) |
+| <img src="docs/marca/kalender.svg" alt="" height="22"> | **Voither Kalender** | agenda | água-marinha `#008399` | [StageSchedular](https://github.com/myselfgus/StageSchedular) |
+| <img src="docs/marca/ambiance.svg" alt="" height="22"> | Voither Ambiance | consulta | rubi `#AF283D` | [StageAmbiance](https://github.com/myselfgus/StageAmbiance), [WorkerScribeMeetings](https://github.com/myselfgus/WorkerScribeMeetings) |
+| <img src="docs/marca/sema.svg" alt="" height="22"> | Voither Sema | linguagem | ametista `#7945AB` | [StageSemiolex](https://github.com/myselfgus/StageSemiolex) |
+| <img src="docs/marca/apotheca.svg" alt="" height="22"> | Voither Apotheca | prescrição | topázio `#AB7306` | [apotheca](https://github.com/myselfgus/apotheca) |
+| <img src="docs/marca/ward.svg" alt="" height="22"> | Voither Ward | gestão | cornalina `#B64E10` | — |
+| <img src="docs/marca/polypress.svg" alt="" height="22"> | Voither Polypress | mídia | turmalina `#A8347F` | [WorkerMultimodalMedia](https://github.com/myselfgus/WorkerMultimodalMedia) |
+
+Infraestrutura comum aos módulos: [WorkerDevelopWorker](https://github.com/myselfgus/WorkerDevelopWorker), [UsersAccessEntrance](https://github.com/myselfgus/UsersAccessEntrance), [TrainingNewTrainees](https://github.com/myselfgus/TrainingNewTrainees), [LinguisticClinicalCorpus](https://github.com/myselfgus/LinguisticClinicalCorpus), [StageRTT](https://github.com/myselfgus/StageRTT), [StageMCP](https://github.com/myselfgus/StageMCP).
+
+### Com quem este serviço conversa
+
+```mermaid
+flowchart LR
+  n_dr_agenda(["Voither Kalender<br/>dr-agenda"]):::kalender
+  n_wsk["PatientAgent<br/>wsk"]:::utente
+  n_dr_teleconsulta["RTT<br/>dr-teleconsulta"]
+  n_dr_clientes["Voither Utente<br/>dr-clientes"]:::utente
+  n_s_ambiance["Voither Ambiance<br/>s-ambiance"]:::ambiance
+  n_dr_doctor["Voither Praticien<br/>dr-doctor"]:::praticien
+  n_dr_mcp["StageMCP<br/>dr-mcp"]
+  n_dr_agenda -->|"WskRPC"| n_wsk
+  n_dr_agenda -->|"fetch"| n_dr_teleconsulta
+  n_dr_agenda -->|"ClientesRPC"| n_dr_clientes
+  n_s_ambiance -->|"AgendaRPC"| n_dr_agenda
+  n_dr_doctor -->|"AgendaRPC"| n_dr_agenda
+  n_wsk -->|"AgendaRPC"| n_dr_agenda
+  n_dr_teleconsulta -->|"fetch"| n_dr_agenda
+  n_dr_mcp -->|"AgendaRPC"| n_dr_agenda
+  classDef praticien stroke:#00764F,stroke-width:2px
+  classDef utente stroke:#3A58C3,stroke-width:2px
+  classDef kalender stroke:#008399,stroke-width:2px
+  classDef ambiance stroke:#AF283D,stroke-width:2px
+  style n_dr_agenda stroke-width:4px
+```
+
+As setas vêm das ligações de serviço declaradas no `wrangler.jsonc` deste repositório e dos outros repositórios públicos da Voither. O rótulo da seta é o ponto de entrada chamado (`fetch` quando a chamada é HTTP).
 
 ## O que a agenda faz
 
@@ -82,7 +141,7 @@ flowchart LR
     end
 
     D1[("D1<br/>appointments · gcal_state")]
-    CL["Usager<br/>cadastro e sala fixa"]
+    CL["Utente<br/>cadastro e sala fixa"]
     RTT["RTT<br/>sala de vídeo"]
     WPA["Patient Agent<br/>anexos da pasta"]
     EXT["Mercado Pago · InfinitePay<br/>Google Calendar API"]
@@ -108,8 +167,8 @@ Depois de qualquer requisição que altera dados (tela, RPC, ficha, webhooks de 
 sequenceDiagram
     autonumber
     actor M as Médico
-    participant A as Schedular
-    participant C as Usager (cadastro)
+    participant A as Kalender
+    participant C as Utente (cadastro)
     participant G as Meio de pagamento
     actor P as Paciente
     participant U as Página do paciente
@@ -142,7 +201,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     IN["Pedido de horário<br/>validado com zod"] --> CAD{"Veio com paciente<br/>do cadastro?"}
-    CAD -- sim --> PUXA["Puxa nome, e-mail e WhatsApp do Usager<br/>o e-mail do cadastro prevalece sobre o digitado"]
+    CAD -- sim --> PUXA["Puxa nome, e-mail e WhatsApp do Utente<br/>o e-mail do cadastro prevalece sobre o digitado"]
     CAD -- não --> NOVO{"Tem nome<br/>e e-mail?"}
     NOVO -- não --> ERRO["400<br/>para paciente novo, informe nome e e-mail"]
     NOVO -- sim --> PROV["Cria o cadastro antes do horário<br/>pode voltar um cadastro que já existia"]
@@ -161,7 +220,7 @@ flowchart TD
 
 Pontos que valem registro:
 
-- **O cadastro nasce antes do horário.** Se o Usager recusa o cadastro, o horário não é criado. Isso evita horário órfão, sem pessoa.
+- **O cadastro nasce antes do horário.** Se o Utente recusa o cadastro, o horário não é criado. Isso evita horário órfão, sem pessoa.
 - **O e-mail do cadastro é a fonte da verdade.** Se o médico digita outro e-mail para um paciente que já tem um, a agenda usa o do cadastro e devolve um aviso dizendo para onde o convite foi.
 - **Pacote de terapia é uma série.** Cada semana é uma linha própria (com data, situação e consulta próprias), mas a série compartilha `series_id`, o código de pagamento e um único checkout. Pagar a série marca todas as linhas como pagas.
 - **Quem já preencheu a ficha não preenche de novo.** Paciente com CPF no cadastro, ou com ficha preenchida em outro horário, vai direto ao pagamento.
@@ -213,7 +272,7 @@ flowchart TD
 sequenceDiagram
     autonumber
     participant G as Meio de pagamento
-    participant A as Schedular
+    participant A as Kalender
     participant D as D1
     actor P as Paciente
 
@@ -238,7 +297,7 @@ sequenceDiagram
 
 ## Ficha do paciente e acompanhamento de contatos
 
-A página `/c/<código>` é a ficha: nome, nascimento, e-mail, WhatsApp, endereço e como conheceu o consultório. Ela grava o cadastro no Usager e marca o horário como ficha preenchida. A ficha **não é exigida para pagar**: o pagamento direto por `/p` funciona sem ela.
+A página `/c/<código>` é a ficha: nome, nascimento, e-mail, WhatsApp, endereço e como conheceu o consultório. Ela grava o cadastro no Utente e marca o horário como ficha preenchida. A ficha **não é exigida para pagar**: o pagamento direto por `/p` funciona sem ela.
 
 Quem preencheu a ficha entra na lista de contatos da tela, que acompanha cada pessoa até a consulta:
 
@@ -299,13 +358,13 @@ flowchart TD
 
 ## Cadastro único
 
-O cadastro das pessoas é do [Usager](https://github.com/myselfgus/StageUsager). A agenda guarda só o `user_id` e uma cópia do contato usada no convite.
+O cadastro das pessoas é do [Utente](https://github.com/myselfgus/StageUsager). A agenda guarda só o `user_id` e uma cópia do contato usada no convite.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant A as Schedular
-    participant C as Usager
+    participant A as Kalender
+    participant C as Utente
 
     Note over A,C: Paciente novo
     A->>C: cadastro provisório (nome, e-mail, WhatsApp)
@@ -314,7 +373,7 @@ sequenceDiagram
     C-->>A: sala fixa do paciente
     A->>A: grava user_id e sala em todas as linhas
 
-    Note over A,C: Dois cadastros unificados no Usager
+    Note over A,C: Dois cadastros unificados no Utente
     C->>A: unificarPaciente(removido, mantido)
     A->>C: room(mantido)
     C-->>A: sala fixa de quem ficou
@@ -341,7 +400,7 @@ Opcional. Sem a chave da conta de serviço, tudo nesta parte é ignorado. Com el
 ```mermaid
 sequenceDiagram
     autonumber
-    participant A as Schedular
+    participant A as Kalender
     participant D as D1
     participant G as Google Calendar API
 
@@ -488,7 +547,7 @@ Entrada por service binding (`entrypoint: "AgendaRPC"`). Não tem rota pública:
 
 | Serviço | Sentido | Para quê |
 |---|---|---|
-| [Usager](https://github.com/myselfgus/StageUsager) | agenda chama e é chamada | cadastro, sala fixa do paciente, página do paciente, unificação de cadastros |
+| [Utente](https://github.com/myselfgus/StageUsager) | agenda chama e é chamada | cadastro, sala fixa do paciente, página do paciente, unificação de cadastros |
 | [RTT](https://github.com/myselfgus/StageRTT) | agenda chama e é chamada | criar sala avulsa; a sala pergunta se o paciente pode entrar |
 | [Ambiance](https://github.com/myselfgus/StageAmbiance) | chama a agenda | consultas do dia, abrir, registrar e encerrar a consulta |
 | [Praticien](https://github.com/myselfgus/StagePraticien) | chama a agenda | o agente do médico lê e altera a agenda |
@@ -509,6 +568,26 @@ Entrada por service binding (`entrypoint: "AgendaRPC"`). Não tem rota pública:
 - **Segredos:** chaves dos meios de pagamento, da conta de serviço do Google e os códigos internos ficam nos segredos do Worker. Nenhum está no código.
 - **Dados guardados:** contato de quem marcou, datas, valores e referências de pagamento. A agenda não guarda conteúdo clínico nem dados de cartão, que ficam com o meio de pagamento.
 
+## Recursos e dados
+
+Onde este Worker guarda dados e o que ele usa da Cloudflare, lido do `wrangler.jsonc`.
+
+```mermaid
+flowchart LR
+  W(["Worker<br/>dr-agenda"])
+  W --- r1[("D1<br/>dr-agenda")]
+  W --- r2["Envio de e-mail"]
+  W --- r3["Arquivos estáticos"]
+  W --- r4["Cron"]
+```
+
+| Recurso | Nome | Binding |
+|---|---|---|
+| D1 | `dr-agenda` | `DB` |
+| Envio de e-mail | — | — |
+| Arquivos estáticos | — | — |
+| Cron | — | — |
+
 ## Tecnologia
 
 | Camada | Uso |
@@ -522,6 +601,22 @@ Entrada por service binding (`entrypoint: "AgendaRPC"`). Não tem rota pública:
 | Mercado Pago e InfinitePay | pagamento |
 | Google Calendar API | sincronização opcional, com conta de serviço |
 | Cron Triggers | conferência de hora em hora |
+
+## Comandos
+
+| Comando | O que roda |
+|---|---|
+| `npm run dev` | `vite` |
+| `npm run build` | `tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json && vite build` |
+| `npm run typecheck` | `tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json` |
+| `npm run test` | `node --test tests/*.test.ts` |
+| `npm run deploy` | `pnpm run build && wrangler deploy` |
+| `npm run db:local` | `wrangler d1 execute dr-agenda --local --file=./db/schema.sql` |
+| `npm run db:remote` | `wrangler d1 execute dr-agenda --remote --file=./db/schema.sql` |
+
+O `package.json` traz ainda 8 comandos `db:migrate-*`, um para cada migração do banco.
+
+Nesta cópia, os endereços e identificadores do `wrangler.jsonc` são exemplos. Para publicar, é preciso trocar pelos da própria conta Cloudflare.
 
 ## Estrutura do repositório
 
@@ -548,6 +643,13 @@ tests/              testes
 ## Testes
 
 `pnpm test` roda os testes com o executor nativo do Node. Eles cobrem o cadastro único (criação antes do horário, e-mail do cadastro, unificação), o prazo do link de pagamento, o e-mail de agendamento, o modelo de mensagem e o ciclo da consulta (abrir, reabrir, registrar, encerrar e o portão da sala). `pnpm typecheck` confere os dois projetos TypeScript, o da tela e o do Worker.
+
+## Sobre esta cópia pública
+
+- **Estado do código:** igual ao da fonte em 08/12/2026 (commit `67cadeb` da fonte).
+- **O que muda em relação à fonte:** 13 arquivos, em que endereços e identificadores de implantação foram trocados por exemplos. Os outros arquivos de código são idênticos, um a um.
+- **O que não vem:** o histórico de commits, que fica na fonte.
+- **Uso:** público para leitura; todos os direitos reservados. Veja [LICENSE](LICENSE).
 
 ## Autoria
 
